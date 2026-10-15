@@ -300,124 +300,184 @@ object ReadingLibrary {
 
     private val QUOTES = listOf(
         BuiltInPassage(
-            "Most gladly have I escaped the thing of which you speak; I feel as if I had escaped from a mad and furious master.",
-            "Sophocles, in Plato — The Republic, Book I",
-            "Com toda a alegria escapei daquilo de que falas; sinto-me como quem escapou de um senhor louco e furioso.",
-            "Sófocles, em Platão — A República, Livro I"
+            "Out of life's school of war: what does not kill me makes me stronger.",
+            "Friedrich Nietzsche — Twilight of the Idols, Maxims and Arrows 8",
+            "Out of life's school of war: what does not kill me makes me stronger.",
+            "Friedrich Nietzsche — Twilight of the Idols, Maxims and Arrows 8"
         ),
         BuiltInPassage(
-            "There is a victory and defeat — the first and best of victories, the lowest and worst of defeats — which each man gains or sustains at the hands, not of another, but of himself.",
-            "Plato — Laws, Book I",
-            "Há uma vitória e uma derrota — a primeira e melhor das vitórias, a mais baixa e pior das derrotas — que cada homem obtém ou sofre não pelas mãos de outro, mas de si mesmo.",
-            "Platão — As Leis, Livro I"
+            "If we have our own 'why' of life, we shall get along with almost every 'how'.",
+            "Friedrich Nietzsche — Twilight of the Idols, Maxims and Arrows 12",
+            "If we have our own 'why' of life, we shall get along with almost every 'how'.",
+            "Friedrich Nietzsche — Twilight of the Idols, Maxims and Arrows 12"
         ),
         BuiltInPassage(
-            "Does it not come to this, that every honest man is bound to look upon self-restraint as the very corner-stone of virtue, which he should seek to lay down as the basis and foundation of his soul?",
-            "Socrates, in Xenophon — Memorabilia, Book I",
-            "Não se chega a isto: que todo homem honesto deve ver o autocontrole como a própria pedra angular da virtude, que ele deve assentar como base e fundamento de sua alma?",
-            "Sócrates, em Xenofonte — Memoráveis, Livro I"
+            "He who fights with monsters should look to it that he himself does not become a monster. And if you gaze long into an abyss, the abyss gazes also into you.",
+            "Friedrich Nietzsche — Beyond Good and Evil, 146",
+            "He who fights with monsters should look to it that he himself does not become a monster. And if you gaze long into an abyss, the abyss gazes also into you.",
+            "Friedrich Nietzsche — Beyond Good and Evil, 146"
         ),
         BuiltInPassage(
-            "By doing just actions we come to be just; by doing the actions of self-mastery we come to be perfected in self-mastery; and by doing brave actions brave.",
-            "Aristotle — Nicomachean Ethics, Book II",
-            "Praticando ações justas nos tornamos justos; praticando ações de domínio de si nos aperfeiçoamos no domínio de si; e praticando ações corajosas, corajosos.",
-            "Aristóteles — Ética a Nicômaco, Livro II"
+            "He who cannot obey himself will be commanded. That is the nature of living creatures.",
+            "Friedrich Nietzsche — Thus Spoke Zarathustra, Part II",
+            "He who cannot obey himself will be commanded. That is the nature of living creatures.",
+            "Friedrich Nietzsche — Thus Spoke Zarathustra, Part II"
         ),
         BuiltInPassage(
-            "It is easier to banish dangerous passions than to rule them; it is easier not to admit them than to keep them in order when admitted.",
-            "Seneca — On Anger, Book I",
-            "É mais fácil banir as paixões perigosas do que governá-las; é mais fácil não admiti-las do que mantê-las em ordem depois de admitidas.",
-            "Sêneca — Sobre a Ira, Livro I"
+            "One must still have chaos in oneself to be able to give birth to a dancing star.",
+            "Friedrich Nietzsche — Thus Spoke Zarathustra, Prologue 5",
+            "One must still have chaos in oneself to be able to give birth to a dancing star.",
+            "Friedrich Nietzsche — Thus Spoke Zarathustra, Prologue 5"
         ),
         BuiltInPassage(
-            "To rule oneself is the greatest of all rule.",
-            "Seneca — Letters to Lucilius, 113",
-            "Governar a si mesmo é o maior de todos os governos.",
-            "Sêneca — Cartas a Lucílio, 113"
+            "Victorious warriors win first and then go to war, while defeated warriors go to war first and then seek to win.",
+            "Sun Tzu — The Art of War, ch. 4 (Giles translation)",
+            "Victorious warriors win first and then go to war, while defeated warriors go to war first and then seek to win.",
+            "Sun Tzu — The Art of War, ch. 4 (Giles translation)"
         ),
         BuiltInPassage(
-            "Be not hurried away by the rapidity of the appearance, but say, Appearances, wait for me a little; let me see who you are, and what you are about; let me put you to the test. And then do not allow the appearance to lead you on and draw lively pictures of the things which will follow; for if you do, it will carry you off wherever it pleases.",
-            "Epictetus — Discourses, Book II",
-            "Não te deixes arrastar pela rapidez da impressão, mas dize: Impressão, espera-me um pouco; deixa-me ver quem és e do que se trata; deixa-me pôr-te à prova. E depois não permitas que ela te conduza, pintando imagens vivas do que virá em seguida; pois, se o fizeres, ela te levará para onde quiser.",
-            "Epicteto — Diatribes, Livro II"
+            "If you know the enemy and know yourself, you need not fear the result of a hundred battles.",
+            "Sun Tzu — The Art of War, ch. 3 (Giles translation)",
+            "If you know the enemy and know yourself, you need not fear the result of a hundred battles.",
+            "Sun Tzu — The Art of War, ch. 3 (Giles translation)"
         ),
         BuiltInPassage(
-            "On the occasion of every accident that befalls you, remember to turn to yourself and inquire what power you have for turning it to use. If you see a fair man or a fair woman, you will find that the power to resist is temperance.",
-            "Epictetus — Enchiridion, 10",
-            "Em cada acontecimento que te sobrevier, lembra-te de voltar-te para ti mesmo e perguntar que poder tens para fazer bom uso dele. Se vires um homem ou uma mulher formosos, descobrirás que o poder para resistir é a temperança.",
-            "Epicteto — Manual, 10"
+            "To subdue the enemy without fighting is the acme of skill.",
+            "Sun Tzu — The Art of War, ch. 3 (Giles translation)",
+            "To subdue the enemy without fighting is the acme of skill.",
+            "Sun Tzu — The Art of War, ch. 3 (Giles translation)"
         ),
         BuiltInPassage(
-            "Such as thy thoughts and ordinary cogitations are, such will thy mind be in time. For the soul doth as it were receive its tincture from the fancies, and imaginations.",
-            "Marcus Aurelius — Meditations, Book V",
-            "Tais como forem os teus pensamentos habituais, tal será com o tempo a tua mente. Pois a alma se tinge, por assim dizer, das fantasias e das imaginações.",
-            "Marco Aurélio — Meditações, Livro V"
+            "He will win who knows when to fight and when not to fight.",
+            "Sun Tzu — The Art of War, ch. 3 (Giles translation)",
+            "He will win who knows when to fight and when not to fight.",
+            "Sun Tzu — The Art of War, ch. 3 (Giles translation)"
         ),
         BuiltInPassage(
-            "My will the enemy held, and thence had made a chain for me, and bound me. For of a forward will, was a lust made; and a lust served, became custom; and custom not resisted, became necessity.",
-            "Augustine — Confessions, Book VIII",
-            "O inimigo dominava a minha vontade e dela fizera uma corrente com que me prendia. Pois da vontade perversa nasceu a paixão; a paixão servida tornou-se hábito; e o hábito não combatido tornou-se necessidade.",
-            "Agostinho — Confissões, Livro VIII"
+            "The five colors blind the eye. The five tones deafen the ear. The five flavors dull the taste.",
+            "Lao Tzu — Tao Te Ching 12",
+            "The five colors blind the eye. The five tones deafen the ear. The five flavors dull the taste.",
+            "Lao Tzu — Tao Te Ching 12"
         ),
         BuiltInPassage(
-            "I had begged chastity of Thee, and said, \"Give me chastity and continency, only not yet.\" For I feared lest Thou shouldest hear me soon, and soon cure me of the disease of concupiscence, which I wished to have satisfied, rather than extinguished.",
-            "Augustine — Confessions, Book VIII",
-            "Eu havia pedido a Ti a castidade, dizendo: \"Dá-me a castidade e a continência, mas não agora.\" Pois temia que me ouvisses logo e logo me curasses da doença da concupiscência, que eu preferia saciar a extinguir.",
-            "Agostinho — Confissões, Livro VIII"
+            "Knowing others is intelligence; knowing yourself is true wisdom. Mastering others is strength; mastering yourself is true power.",
+            "Lao Tzu — Tao Te Ching 33",
+            "Knowing others is intelligence; knowing yourself is true wisdom. Mastering others is strength; mastering yourself is true power.",
+            "Lao Tzu — Tao Te Ching 33"
         ),
         BuiltInPassage(
-            "It is a hard thing to break through a habit, and a yet harder thing to go contrary to our own will. Yet if thou overcome not slight and easy obstacles, how shalt thou overcome greater ones? Withstand thy will at the beginning, and unlearn an evil habit, lest it lead thee little by little into worse difficulties.",
-            "Thomas à Kempis — The Imitation of Christ, Book I",
-            "É difícil romper com um hábito, e ainda mais difícil contrariar a própria vontade. Mas, se não vences obstáculos pequenos e fáceis, como vencerás os maiores? Resiste à tua vontade desde o princípio e desaprende o mau hábito, para que ele não te leve pouco a pouco a dificuldades maiores.",
-            "Tomás de Kempis — A Imitação de Cristo, Livro I"
+            "Confront the difficult while it is easy; accomplish the great task by a series of small acts.",
+            "Lao Tzu — Tao Te Ching 63",
+            "Confront the difficult while it is easy; accomplish the great task by a series of small acts.",
+            "Lao Tzu — Tao Te Ching 63"
         ),
         BuiltInPassage(
-            "We must watch, especially in the beginnings of temptation; for then is the foe the more easily mastered, when he is not suffered to enter within the mind, but is met outside the door as soon as he hath knocked.",
-            "Thomas à Kempis — The Imitation of Christ, Book I",
-            "Devemos vigiar, sobretudo no começo da tentação; pois então o inimigo é vencido com mais facilidade, quando não se lhe permite entrar na mente, mas é enfrentado do lado de fora da porta, assim que bate.",
-            "Tomás de Kempis — A Imitação de Cristo, Livro I"
+            "Fill your bowl to the brim and it will spill. Keep sharpening your knife and it will blunt.",
+            "Lao Tzu — Tao Te Ching 9",
+            "Fill your bowl to the brim and it will spill. Keep sharpening your knife and it will blunt.",
+            "Lao Tzu — Tao Te Ching 9"
         ),
         BuiltInPassage(
-            "I have discovered that all the unhappiness of men arises from one single fact, that they cannot stay quietly in their own chamber.",
-            "Blaise Pascal — Pensées, 139",
-            "Descobri que toda a infelicidade dos homens provém de uma só coisa: não saberem permanecer em repouso num quarto.",
-            "Blaise Pascal — Pensamentos, 139"
+            "A journey of a thousand miles begins beneath one's feet.",
+            "Lao Tzu — Tao Te Ching 64",
+            "A journey of a thousand miles begins beneath one's feet.",
+            "Lao Tzu — Tao Te Ching 64"
         ),
         BuiltInPassage(
-            "The expense of spirit in a waste of shame\nIs lust in action: and till action, lust\nIs perjur’d, murderous, bloody, full of blame,\nSavage, extreme, rude, cruel, not to trust;\nEnjoy’d no sooner but despised straight.",
-            "William Shakespeare — Sonnet 129",
-            "O gasto do espírito num desperdício de vergonha\né a luxúria em ação; e, até agir, a luxúria\né perjura, assassina, sanguinária, culpada,\nselvagem, extrema, rude, cruel, traiçoeira;\nmal é gozada, logo é desprezada.",
-            "William Shakespeare — Soneto 129"
+            "The perfect man uses his mind like a mirror: going after nothing, welcoming nothing, responding but not storing.",
+            "Zhuangzi — ch. 7 (Burton Watson translation)",
+            "The perfect man uses his mind like a mirror: going after nothing, welcoming nothing, responding but not storing.",
+            "Zhuangzi — ch. 7 (Burton Watson translation)"
         ),
         BuiltInPassage(
-            "Above all, don’t lie to yourself. The man who lies to himself and listens to his own lie comes to such a pass that he cannot distinguish the truth within him, or around him, and so loses all respect for himself and for others.",
-            "Fyodor Dostoevsky — The Brothers Karamazov",
-            "Acima de tudo, não minta para si mesmo. Quem mente para si mesmo e dá ouvidos à própria mentira chega a um ponto em que já não distingue a verdade, nem dentro de si nem ao seu redor, e assim perde todo o respeito por si e pelos outros.",
-            "Fiódor Dostoiévski — Os Irmãos Karamázov"
+            "When the shoe fits, the foot is forgotten.",
+            "Zhuangzi — ch. 2",
+            "When the shoe fits, the foot is forgotten.",
+            "Zhuangzi — ch. 2"
         ),
         BuiltInPassage(
-            "If one man conquer in battle a thousand times thousand men, and if another conquer himself, he is the greatest of conquerors.",
-            "The Buddha — Dhammapada, 103",
-            "Se um homem vencer em batalha mil vezes mil homens, e outro vencer a si mesmo, este é o maior dos vencedores.",
-            "Buda — Dhammapada, 103"
+            "The fish trap exists because of the fish; once you have gotten the fish, you can forget the trap.",
+            "Zhuangzi — ch. 26 (Burton Watson translation)",
+            "The fish trap exists because of the fish; once you have gotten the fish, you can forget the trap.",
+            "Zhuangzi — ch. 26 (Burton Watson translation)"
         ),
         BuiltInPassage(
-            "An ever increasing craving for an ever diminishing pleasure is the formula.",
-            "C. S. Lewis — The Screwtape Letters",
-            "Um desejo cada vez maior por um prazer cada vez menor: essa é a fórmula.",
-            "C. S. Lewis — Cartas de um Diabo a Seu Aprendiz"
+            "What the superior man seeks is in himself; what the small man seeks is in others.",
+            "Confucius — Analects 15.21",
+            "What the superior man seeks is in himself; what the small man seeks is in others.",
+            "Confucius — Analects 15.21"
         ),
         BuiltInPassage(
-            "A silly idea is current that good people do not know what temptation means. This is an obvious lie. Only those who try to resist temptation know how strong it is.",
-            "C. S. Lewis — Mere Christianity",
-            "Circula a ideia tola de que as pessoas boas não sabem o que é tentação. Isso é uma mentira evidente. Só quem tenta resistir à tentação sabe o quanto ela é forte.",
-            "C. S. Lewis — Cristianismo Puro e Simples"
+            "Do not seek pleasure for its own sake.",
+            "Miyamoto Musashi — Dokkodo 2",
+            "Do not seek pleasure for its own sake.",
+            "Miyamoto Musashi — Dokkodo 2"
         ),
         BuiltInPassage(
-            "It was the peculiar artifice of Habit not to suffer her power to be felt at first. […] Each link grew tighter as it had been longer worn, and when, by continual additions, they became so heavy as to be felt, they were very frequently too strong to be broken.",
-            "Samuel Johnson — The Vision of Theodore",
-            "Era o artifício peculiar do Hábito não deixar que seu poder fosse sentido no início. […] Cada elo apertava mais quanto mais tempo era usado e, quando, por acréscimos contínuos, as correntes ficavam pesadas o bastante para serem sentidas, muitas vezes já eram fortes demais para serem quebradas.",
-            "Samuel Johnson — A Visão de Teodoro"
+            "Think lightly of yourself and deeply of the world.",
+            "Miyamoto Musashi — Dokkodo 3",
+            "Think lightly of yourself and deeply of the world.",
+            "Miyamoto Musashi — Dokkodo 3"
+        ),
+        BuiltInPassage(
+            "You may abandon your own body, but you must preserve your honor.",
+            "Miyamoto Musashi — Dokkodo 14",
+            "You may abandon your own body, but you must preserve your honor.",
+            "Miyamoto Musashi — Dokkodo 14"
+        ),
+        BuiltInPassage(
+            "Do not let yourself be guided by the feeling of lust or love.",
+            "Miyamoto Musashi — Dokkodo 20",
+            "Do not let yourself be guided by the feeling of lust or love.",
+            "Miyamoto Musashi — Dokkodo 20"
+        ),
+        BuiltInPassage(
+            "Above all, don't lie to yourself. The man who lies to himself and listens to his own lie comes to such a pass that he cannot distinguish the truth within him or around him, and so loses all respect for himself and for others.",
+            "Fyodor Dostoevsky — The Brothers Karamazov, Book II (Elder Zosima)",
+            "Above all, don't lie to yourself. The man who lies to himself and listens to his own lie comes to such a pass that he cannot distinguish the truth within him or around him, and so loses all respect for himself and for others.",
+            "Fyodor Dostoevsky — The Brothers Karamazov, Book II (Elder Zosima)"
+        ),
+        BuiltInPassage(
+            "To go wrong in one's own way is better than to go right in someone else's.",
+            "Fyodor Dostoevsky — Notes from Underground, Part I",
+            "To go wrong in one's own way is better than to go right in someone else's.",
+            "Fyodor Dostoevsky — Notes from Underground, Part I"
+        ),
+        BuiltInPassage(
+            "Taking a new step, uttering a new word is what people fear most.",
+            "Fyodor Dostoevsky — Notes from Underground",
+            "Taking a new step, uttering a new word is what people fear most.",
+            "Fyodor Dostoevsky — Notes from Underground"
+        ),
+        BuiltInPassage(
+            "Stand up straight with your shoulders back.",
+            "Jordan B. Peterson — 12 Rules for Life, Rule 1",
+            "Stand up straight with your shoulders back.",
+            "Jordan B. Peterson — 12 Rules for Life, Rule 1"
+        ),
+        BuiltInPassage(
+            "Treat yourself like someone you are responsible for helping.",
+            "Jordan B. Peterson — 12 Rules for Life, Rule 2",
+            "Treat yourself like someone you are responsible for helping.",
+            "Jordan B. Peterson — 12 Rules for Life, Rule 2"
+        ),
+        BuiltInPassage(
+            "Compare yourself to who you were yesterday, not to who someone else is today.",
+            "Jordan B. Peterson — 12 Rules for Life, Rule 4",
+            "Compare yourself to who you were yesterday, not to who someone else is today.",
+            "Jordan B. Peterson — 12 Rules for Life, Rule 4"
+        ),
+        BuiltInPassage(
+            "Pursue what is meaningful (not what is expedient).",
+            "Jordan B. Peterson — 12 Rules for Life, Rule 7",
+            "Pursue what is meaningful (not what is expedient).",
+            "Jordan B. Peterson — 12 Rules for Life, Rule 7"
+        ),
+        BuiltInPassage(
+            "Tell the truth — or, at least, don't lie.",
+            "Jordan B. Peterson — 12 Rules for Life, Rule 8",
+            "Tell the truth — or, at least, don't lie.",
+            "Jordan B. Peterson — 12 Rules for Life, Rule 8"
         )
     )
 }
