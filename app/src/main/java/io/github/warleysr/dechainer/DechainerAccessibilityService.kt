@@ -48,6 +48,9 @@ import io.github.warleysr.dechainer.activities.OutsideTimeWindowActivity
 import io.github.warleysr.dechainer.activities.ReopeningLimitActivity
 import io.github.warleysr.dechainer.activities.TimeUpActivity
 import io.github.warleysr.dechainer.data.AccessibilityBootProtection
+import io.github.warleysr.dechainer.data.AllowlistMode
+import io.github.warleysr.dechainer.data.EssentialApps
+import io.github.warleysr.dechainer.data.InstallDelay
 import io.github.warleysr.dechainer.data.AccessibilityKeepAliveSettings
 import io.github.warleysr.dechainer.data.ApkUpdateInstaller
 import io.github.warleysr.dechainer.data.AppBackgroundMediaSettings
@@ -226,6 +229,8 @@ class DechainerAccessibilityService : AccessibilityService() {
             val isUpdate = intent.getBooleanExtra(Intent.EXTRA_REPLACING, false)
             if (!isUpdate) {
                 AppRepository.reapplyHiddenIfNeeded(packageName)
+                InstallDelay.onPackageAdded(applicationContext, packageName)
+                AllowlistMode.sync(applicationContext)
             }
 
             if (AppRepository.isManuallyUnsuspended(packageName)) {
@@ -271,7 +276,8 @@ class DechainerAccessibilityService : AccessibilityService() {
                             }
                         }
 
-                        if (info.hasExplicitContent && info.contentRating == "Rated 18+")
+                        if (info.hasExplicitContent && info.isAdultsOnly &&
+                            SecurityManager.isRatingCheckEnabled(applicationContext))
                             withContext(Dispatchers.Main) {
                                 suspendPackage(packageName, reason = SuspensionReason.RATED_18_PLUS)
                             }
@@ -312,6 +318,7 @@ class DechainerAccessibilityService : AccessibilityService() {
 
                 Intent.ACTION_SCREEN_ON -> {
                     syncColorFilters()
+                    InstallDelay.sync(applicationContext)
                     lastForegroundPackage?.let {
                         checkDateReset()
                         val now = SystemClock.elapsedRealtime()
@@ -811,7 +818,9 @@ class DechainerAccessibilityService : AccessibilityService() {
 
             val eligiblePackages = packages.filter { pkg ->
                 if (suspend) {
-                    if (AppRepository.shouldBlockSuspension(pkg, reason)) {
+                    if (EssentialApps.contains(context, pkg)) {
+                        false
+                    } else if (AppRepository.shouldBlockSuspension(pkg, reason)) {
                         Timber.d("Skipping automatic installation block ($reason) for $pkg: manually unsuspended by user")
                         false
                     } else {
@@ -908,10 +917,13 @@ class DechainerAccessibilityService : AccessibilityService() {
         )
         syncColorFilters()
 
-        val blockedPackages = getControlledPackages()
+        // Also release what the last stop suspended, even if its rule was removed while the service was off.
+        val blockedPackages = getControlledPackages() +
+            securityPrefs.getStringSet(KEY_CONTROLLED_PACKAGES, emptySet()).orEmpty()
         AccessibilityBootProtection.recordExpectedEnabled(applicationContext, true)
         persistControlledPackages()
         suspendPackages(blockedPackages, false)
+        keepReleasedBrowsersOnce()
 
         // Must run after the un-suspend above, which would otherwise release a package that is
         // still serving a visual-blocking suspension, an impulse block or a focus period.
@@ -920,6 +932,8 @@ class DechainerAccessibilityService : AccessibilityService() {
         FocusMode.sync(applicationContext)
         enforceNonCompliantBrowsers()
         syncNonCompliantBrowsers()
+        InstallDelay.sync(applicationContext)
+        AllowlistMode.sync(applicationContext)
 
         if (AccessibilityKeepAliveSettings.isEnabled(this)) {
             AccessibilityKeepAliveService.start(this)
@@ -1198,7 +1212,8 @@ class DechainerAccessibilityService : AccessibilityService() {
                             }
                         }
 
-                        if (info.hasExplicitContent && info.contentRating == "Rated 18+")
+                        if (info.hasExplicitContent && info.isAdultsOnly &&
+                            SecurityManager.isRatingCheckEnabled(applicationContext))
                             withContext(Dispatchers.Main) {
                                 suspendPackage(pkg, reason = SuspensionReason.RATED_18_PLUS)
                             }
@@ -1479,6 +1494,20 @@ class DechainerAccessibilityService : AccessibilityService() {
         }
     }
 
+    /**
+     * Runs once after an upgrade from a version that kept no record of manual releases: a browser
+     * that is installed and not suspended was released by the user, so mark it as such. Without this
+     * the browser rule suspends it again on its next update.
+     */
+    private fun keepReleasedBrowsersOnce() {
+        if (securityPrefs.getBoolean("released_browsers_migrated", false)) return
+        BrowserRestrictionsManager(applicationContext).getPossibleBrowsers()
+            .map { it.activityInfo.packageName }
+            .filter { !AppRepository.isManuallyControlled(it) && !DeviceAdmin.isPackageSuspended(it, ifUnreadable = true) }
+            .forEach { AppRepository.setManualSuspension(it, false) }
+        securityPrefs.edit { putBoolean("released_browsers_migrated", true) }
+    }
+
     private fun enforceNonCompliantBrowsers() {
         val packages = NonCompliantBrowsers.getPackages(applicationContext)
         if (packages.isEmpty()) return
@@ -1536,7 +1565,12 @@ class DechainerAccessibilityService : AccessibilityService() {
         Timber.d(
             "Embedded browser detected in $pkg (signal=${result.signal}, host=${result.detectedHost})"
         )
-        suspendPackage(pkg, reason = SuspensionReason.UNSUPPORTED_BROWSER, details = result.detectedHost)
+        // Fork change: by default only close the in-app browser screen; suspending the whole app is opt-in.
+        if (SecurityManager.isEmbeddedBrowserSuspendEnabled(applicationContext)) {
+            suspendPackage(pkg, reason = SuspensionReason.UNSUPPORTED_BROWSER, details = result.detectedHost)
+        } else {
+            performGlobalAction(GLOBAL_ACTION_BACK)
+        }
         showEmbeddedBrowserBlockedActivity(result.detectedHost)
     }
 

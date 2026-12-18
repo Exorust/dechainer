@@ -290,7 +290,7 @@ class MainActivity : ComponentActivity() {
                         val selectedBaseTab = when (currentScreen) {
                             "restrictions" -> "restrictions"
                             "apps", "app_restrictions" -> "apps"
-                            "config", "setup_device_owner", "device_owner_texts", "activity_blocker", "browser_restrictions", "blocked_words", "visual_blocking", "impulse_lock", "focus_mode", "usage_warning", "color_filters", "suspension_logs", "stats_dashboard", "permanent_restrictions", "hide_apps", "trusted_apps", "block_history", "appearance", "config_backup" -> "config"
+                            "config", "dumb_phone", "setup_device_owner", "device_owner_texts", "activity_blocker", "browser_restrictions", "blocked_words", "visual_blocking", "impulse_lock", "focus_mode", "usage_warning", "color_filters", "suspension_logs", "stats_dashboard", "permanent_restrictions", "hide_apps", "trusted_apps", "block_history", "appearance", "config_backup" -> "config"
                             else -> "restrictions"
                         }
 
@@ -372,6 +372,7 @@ class MainActivity : ComponentActivity() {
                                         "permanent_restrictions" -> PermanentRestrictionsScreen()
                                         "hide_apps" -> HideAppsScreen()
                                         "trusted_apps" -> TrustedAppsScreen()
+                                        "dumb_phone" -> DumbPhoneScreen()
                                         "appearance" -> AppearanceScreen()
                                         "config_backup" -> ConfigBackupScreen()
                                         "app_restrictions" -> {
@@ -440,6 +441,7 @@ private fun resolveScreenTitle(currentScreen: String, navViewModel: NavigationVi
         "permanent_restrictions" -> stringResource(R.string.permanent_restrictions)
         "hide_apps" -> stringResource(R.string.hide_apps)
         "trusted_apps" -> stringResource(R.string.trusted_apps)
+        "dumb_phone" -> stringResource(R.string.dumb_phone)
         "appearance" -> stringResource(R.string.appearance_settings)
         "config_backup" -> stringResource(R.string.config_backup_title)
         "app_restrictions" -> navViewModel.selectedAppForRestrictions?.let {

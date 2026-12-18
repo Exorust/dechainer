@@ -386,7 +386,8 @@ object FocusMode {
         val dropped = claimed - targets
         if (dropped.isNotEmpty()) release(context, dropped)
 
-        val toClaim = targets.filter { pkg ->
+        val essential = EssentialApps.get(context)
+        val toClaim = (targets - essential).filter { pkg ->
             pkg in claimed || !DeviceAdmin.isPackageSuspended(pkg) || isTrackedElsewhere(context, pkg)
         }
         val failed = if (toClaim.isEmpty()) emptyArray()

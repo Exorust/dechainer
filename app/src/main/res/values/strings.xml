@@ -980,6 +980,25 @@
     <string name="config_backup_reason_device_owner">Requires Device Owner privileges</string>
     <string name="config_backup_reason_not_installed">App not installed on this device</string>
     <string name="config_backup_reason_failed">Could not be applied</string>
+    <string name="suspension_reason_new_install">New install, waiting period</string>
+    <string name="dumb_phone">Dumb phone</string>
+    <string name="dumb_phone_desc">Approved apps only, install waiting period, essential apps, rating check</string>
+    <string name="dumb_phone_explanation">These settings limit the phone to the apps you approve. You can make a setting stricter at any time. To make it looser you need the recovery code.</string>
+    <string name="essential_apps">Essential apps (%1$d)</string>
+    <string name="essential_apps_desc">No rule suspends or hides these apps. Use it for the phone, messages, maps, banking and sign-in apps.</string>
+    <string name="allowlist_mode">Approved apps only</string>
+    <string name="allowlist_mode_desc">Hides every app that is not approved. The phone, messages, keyboard, home screen, Settings and Play Store apps always stay.</string>
+    <string name="approved_apps">Approved apps (%1$d)</string>
+    <string name="approved_apps_desc">Choose the apps that stay visible. Choose them before you turn the mode on.</string>
+    <string name="allowlist_confirm">%1$d apps will be hidden now. You need the recovery code to turn this off or to approve more apps.</string>
+    <string name="allowlist_confirm_button">Hide them</string>
+    <string name="install_delay">Install waiting period</string>
+    <string name="install_delay_desc">A newly installed app is suspended until the waiting period ends. Updates are not affected.</string>
+    <string name="hours_short">%1$d h</string>
+    <string name="rating_check">Suspend adults-only apps</string>
+    <string name="rating_check_desc">Reads each app\'s Play Store rating for your country and suspends apps rated adults-only with sexual content.</string>
+    <string name="embedded_browser_suspend">Suspend apps that open an in-app browser</string>
+    <string name="embedded_browser_suspend_desc">When off, the in-app browser screen is closed but the app stays usable.</string>
 </resources>
 
 

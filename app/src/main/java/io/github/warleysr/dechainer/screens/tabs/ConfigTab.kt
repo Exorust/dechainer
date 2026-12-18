@@ -606,6 +606,27 @@ fun ConfigTab(
                 )
             }
         }
+        val dumbTitle = stringResource(R.string.dumb_phone)
+        val dumbDesc = stringResource(R.string.dumb_phone_desc)
+        if (matches(dumbTitle, dumbDesc)) {
+            add {
+                SettingsGroupItem(
+                    icon = Icons.Outlined.VerifiedUser,
+                    headline = { SettingsItemTitle(dumbTitle) },
+                    supportingText = dumbDesc,
+                    trailingContent = chevron,
+                    onClick = {
+                        if (!viewModel.isDeviceOwner()) {
+                            scope.launch {
+                                snackbarHostState.showSnackbar(ownerPrivilegesFirstMsg)
+                            }
+                            return@SettingsGroupItem
+                        }
+                        navViewModel.navigateTo("dumb_phone")
+                    }
+                )
+            }
+        }
         val trustedTitle = stringResource(R.string.trusted_apps)
         val trustedDesc = stringResource(R.string.trusted_apps_desc)
         if (matches(trustedTitle, trustedDesc)) {

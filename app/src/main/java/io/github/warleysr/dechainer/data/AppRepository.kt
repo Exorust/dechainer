@@ -125,6 +125,7 @@ object AppRepository {
             ?.contains(packageName) == true
 
     fun setAppHidden(packageName: String, hidden: Boolean) {
+        if (hidden && EssentialApps.contains(context, packageName)) return
         if (!hidden && HiddenAppsManager.shouldRemainHidden(context, packageName)) {
             // Unblocking a restricted app while Hide Apps is active: lift the permanent/recovery-gated
             // block and transfer ownership to Hide Apps so it stays hidden until Hide Apps is turned off.
@@ -208,6 +209,7 @@ object AppRepository {
     }
 
     fun setAppSuspended(packageName: String, suspended: Boolean) {
+        if (suspended && EssentialApps.contains(context, packageName)) return
         setManualSuspension(packageName, suspended)
         dpm.setPackagesSuspended(adminName, arrayOf(packageName), suspended)
         if (!suspended) VisualBlockingSuspensionTracker(context).endSuspension(packageName)

@@ -133,6 +133,23 @@ class SecurityManager {
             prefs.edit { putBoolean("shuffle_keyboard", enabled) }
         }
 
+        fun isRatingCheckEnabled(context: Context): Boolean =
+            context.getSharedPreferences("security_prefs", Context.MODE_PRIVATE).getBoolean("rating_check", true)
+
+        fun setRatingCheckEnabled(context: Context, enabled: Boolean) {
+            context.getSharedPreferences("security_prefs", Context.MODE_PRIVATE)
+                .edit { putBoolean("rating_check", enabled) }
+        }
+
+        fun isEmbeddedBrowserSuspendEnabled(context: Context): Boolean =
+            context.getSharedPreferences("security_prefs", Context.MODE_PRIVATE)
+                .getBoolean("embedded_browser_suspend", false)
+
+        fun setEmbeddedBrowserSuspendEnabled(context: Context, enabled: Boolean) {
+            context.getSharedPreferences("security_prefs", Context.MODE_PRIVATE)
+                .edit { putBoolean("embedded_browser_suspend", enabled) }
+        }
+
         fun isBlockTorrentsEnabled(context: Context): Boolean {
             val prefs = context.getSharedPreferences("security_prefs", Context.MODE_PRIVATE)
             return prefs.getBoolean("block_torrents", false)
