@@ -18,6 +18,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.os.UserManager
+import android.provider.Settings
 import android.view.Display
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
@@ -36,6 +37,8 @@ import io.github.warleysr.dechainer.activities.OutsideTimeWindowActivity
 import io.github.warleysr.dechainer.activities.ReopeningLimitActivity
 import io.github.warleysr.dechainer.activities.TimeUpActivity
 import io.github.warleysr.dechainer.data.ApkUpdateInstaller
+import io.github.warleysr.dechainer.data.DeviceAdmin
+import io.github.warleysr.dechainer.data.Suspender
 import io.github.warleysr.dechainer.data.AppGroupRepository
 import io.github.warleysr.dechainer.data.AppRepository
 import io.github.warleysr.dechainer.data.AppTimeLimits
@@ -172,12 +175,13 @@ class DechainerAccessibilityService : AccessibilityService() {
                     return
                 }
 
-                suspendPackage(packageName)
+                // An update of a browser the user already released must not suspend it again.
+                if (!isUpdate) suspendPackage(packageName, reason = Suspender.Reason.BROWSER)
             }
             else {
                 val isTorrentApp = manager.isTorrentApp(packageName)
-                if (isTorrentApp && SecurityManager.isBlockTorrentsEnabled(applicationContext))
-                    suspendPackage(packageName)
+                if (!isUpdate && isTorrentApp && SecurityManager.isBlockTorrentsEnabled(applicationContext))
+                    suspendPackage(packageName, reason = Suspender.Reason.TORRENT)
             }
 
             if (!isUpdate) {
@@ -188,7 +192,7 @@ class DechainerAccessibilityService : AccessibilityService() {
 
                         if (info.hasExplicitContent && info.contentRating == "Rated 18+")
                             withContext(Dispatchers.Main) {
-                                suspendPackage(packageName)
+                                suspendPackage(packageName, reason = Suspender.Reason.RATING)
                             }
 
                         ratingPrefs.edit { putBoolean(packageName, info.hasExplicitContent) }
@@ -442,6 +446,38 @@ class DechainerAccessibilityService : AccessibilityService() {
 
         fun prepareServiceDisable() { disablingService = true }
 
+        private const val REENABLE_GRACE_MS = 5_000L
+
+        /** Writes this service back into the enabled list. Needs WRITE_SECURE_SETTINGS. */
+        private fun reenableService(context: Context): Boolean = try {
+            val me = ComponentName(context, DechainerAccessibilityService::class.java)
+            val resolver = context.contentResolver
+            val enabled = Settings.Secure.getString(resolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES)
+                .orEmpty().split(':').filter { it.isNotBlank() }
+            if (enabled.none { ComponentName.unflattenFromString(it) == me }) {
+                Settings.Secure.putString(
+                    resolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES,
+                    (enabled + me.flattenToString()).joinToString(":")
+                )
+                Settings.Secure.putInt(resolver, Settings.Secure.ACCESSIBILITY_ENABLED, 1)
+            }
+            true
+        } catch (e: SecurityException) {
+            Timber.w(e, "Could not re-enable the accessibility service")
+            false
+        }
+
+        private fun lockDown(context: Context, packages: List<String>) {
+            Suspender.set(context, packages, true, Suspender.Reason.SERVICE_STOPPED)
+            val dpm = DeviceAdmin.policyManager
+            if (dpm.isAdminActive(DeviceAdmin.component)) {
+                dpm.addUserRestriction(DeviceAdmin.component, UserManager.DISALLOW_INSTALL_APPS)
+            }
+            context.startActivity(
+                Intent(context, AccessibilityRequestActivity::class.java).apply { flags = FLAG_ACTIVITY_NEW_TASK }
+            )
+        }
+
         val accessedActivities = mutableStateListOf<ActivityLog>()
 
         data class ActivityLog(
@@ -499,14 +535,16 @@ class DechainerAccessibilityService : AccessibilityService() {
         }
         syncColorFilters()
 
-        val blockedPackages = getControlledPackages()
-        suspendPackages(blockedPackages, false)
+        // Also release what the last stop suspended, even if its rule was removed since then.
+        val stoppedSet = Suspender.withReason(applicationContext, Suspender.Reason.SERVICE_STOPPED)
+        suspendPackages(getControlledPackages() + stoppedSet, false)
 
         // Must run after the un-suspend above, which would otherwise release a package that is
         // still serving a visual-blocking suspension, an impulse block or a focus period.
         restoreNsfwSuspensions()
         syncImpulseSuspension()
         FocusMode.sync(applicationContext)
+        releaseUnexplainedSuspensionsOnce()
 
         val dpm = getSystemService(DEVICE_POLICY_SERVICE) as DevicePolicyManager
         val admin = ComponentName(this, DechainerDeviceAdminReceiver::class.java)
@@ -588,19 +626,14 @@ class DechainerAccessibilityService : AccessibilityService() {
         isRunning = false
 
         if (!disablingService) {
-            val blockedPackages = getControlledPackages()
-            suspendPackages(blockedPackages)
-
-            val dpm = getSystemService(DEVICE_POLICY_SERVICE) as DevicePolicyManager
-            val admin = ComponentName(this, DechainerDeviceAdminReceiver::class.java)
-            if (dpm.isAdminActive(admin)) {
-                dpm.addUserRestriction(admin, UserManager.DISALLOW_INSTALL_APPS)
+            val ctx = applicationContext
+            val blockedPackages = getControlledPackages().toList()
+            // First turn the service back on. The lockdown is only for when that does not work.
+            if (reenableService(ctx)) {
+                handler.postDelayed({ if (!isRunning) lockDown(ctx, blockedPackages) }, REENABLE_GRACE_MS)
+            } else {
+                lockDown(ctx, blockedPackages)
             }
-
-            val intent = Intent(
-                this@DechainerAccessibilityService, AccessibilityRequestActivity::class.java
-            ).apply { flags = FLAG_ACTIVITY_NEW_TASK }
-            startActivity(intent)
         }
 
         return super.onUnbind(intent)
@@ -680,7 +713,7 @@ class DechainerAccessibilityService : AccessibilityService() {
 
                         if (info.hasExplicitContent && info.contentRating == "Rated 18+")
                             withContext(Dispatchers.Main) {
-                                suspendPackage(pkg)
+                                suspendPackage(pkg, reason = Suspender.Reason.RATING)
                             }
 
                         ratingPrefs.edit { putBoolean(pkg, info.hasExplicitContent) }
@@ -982,7 +1015,7 @@ class DechainerAccessibilityService : AccessibilityService() {
             )
             if (shouldSuspend) {
                 val until = nsfwSuspensionTracker.startSuspension(pkg, nsfwSuspendDurationMinutes)
-                suspendPackage(pkg)
+                suspendPackage(pkg, reason = Suspender.Reason.VISUAL)
                 scheduleNsfwSuspensionRelease(pkg, until)
                 Timber.d("NSFW scan: $pkg suspended for $nsfwSuspendDurationMinutes min (until $until)")
                 showNsfwBlockedActivity(nsfwSuspendDurationMinutes)
@@ -990,7 +1023,7 @@ class DechainerAccessibilityService : AccessibilityService() {
             }
         }
 
-        suspendPackage(pkg)
+        suspendPackage(pkg, reason = Suspender.Reason.VISUAL)
         suspendPackage(pkg, suspend = false)
         showNsfwBlockedActivity()
     }
@@ -1026,7 +1059,7 @@ class DechainerAccessibilityService : AccessibilityService() {
                 nsfwSuspensionTracker.endSuspension(pkg)
                 if (!isHeldByOtherBlock(pkg)) suspendPackage(pkg, suspend = false)
             } else {
-                suspendPackage(pkg)
+                suspendPackage(pkg, reason = Suspender.Reason.VISUAL)
                 scheduleNsfwSuspensionRelease(pkg, until)
             }
         }
@@ -1066,7 +1099,7 @@ class DechainerAccessibilityService : AccessibilityService() {
         val dropped = (alreadySuspended - targets).filterNot { FocusMode.isHolding(ctx, it) }
         if (dropped.isNotEmpty()) suspendPackages(dropped.toTypedArray(), false)
 
-        suspendPackages(targets.toTypedArray(), true)
+        suspendPackages(targets.toTypedArray(), true, Suspender.Reason.IMPULSE)
         SecurityManager.setActiveImpulseSuspension(ctx, targets)
 
         impulseReleaseRunnable?.let { handler.removeCallbacks(it) }
@@ -1146,17 +1179,35 @@ class DechainerAccessibilityService : AccessibilityService() {
         if (modes != colorFilterAppliedModes) syncColorFilters()
     }
 
-    private fun suspendPackages(packages: Array<String>, suspend: Boolean = true) {
-        val dpm =
-            applicationContext.getSystemService(DEVICE_POLICY_SERVICE) as DevicePolicyManager
-        val admin = ComponentName(applicationContext, DechainerDeviceAdminReceiver::class.java)
-        if (!dpm.isAdminActive(admin)) return
-        dpm.setPackagesSuspended(admin, packages, suspend)
+    private fun suspendPackages(
+        packages: Array<String>, suspend: Boolean = true, reason: Suspender.Reason = Suspender.Reason.MANUAL
+    ) {
+        Suspender.set(applicationContext, packages.toList(), suspend, reason)
     }
 
-    private fun suspendPackage(packageName: String, suspend: Boolean = true) = suspendPackages(
-        arrayOf(packageName), suspend
-    )
+    private fun suspendPackage(
+        packageName: String, suspend: Boolean = true, reason: Suspender.Reason = Suspender.Reason.MANUAL
+    ) = suspendPackages(arrayOf(packageName), suspend, reason)
+
+    /**
+     * Runs once after this version is installed: versions before it kept no record of why an app
+     * was suspended, so a suspension that nothing explains is left over from a removed rule.
+     */
+    private fun releaseUnexplainedSuspensionsOnce() {
+        val ctx = applicationContext
+        val prefs = getSharedPreferences("suspension_migration", MODE_PRIVATE)
+        if (prefs.getBoolean("done", false)) return
+        val dpm = DeviceAdmin.policyManager
+        if (!dpm.isAdminActive(DeviceAdmin.component)) return
+
+        val unexplained = packageManager.getInstalledApplications(0).map { it.packageName }.filter { pkg ->
+            runCatching { dpm.isPackageSuspended(DeviceAdmin.component, pkg) }.getOrDefault(false) &&
+                !Suspender.hasReason(ctx, pkg) && !nsfwSuspensionTracker.isSuspended(pkg) && !isHeldByOtherBlock(pkg)
+        }
+        if (unexplained.isNotEmpty()) suspendPackages(unexplained.toTypedArray(), false)
+        Timber.d("Released ${unexplained.size} unexplained suspension(s): $unexplained")
+        prefs.edit { putBoolean("done", true) }
+    }
 
     private fun getControlledPackages(): Array<String> {
         val restrictedGroupPackages = AppGroupRepository.getGroups()

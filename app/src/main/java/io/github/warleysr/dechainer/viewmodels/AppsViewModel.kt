@@ -66,6 +66,13 @@ class AppsViewModel : ViewModel() {
         }
     }
 
+    fun setEssential(packageName: String, essential: Boolean) {
+        viewModelScope.launch(Dispatchers.IO) {
+            AppRepository.setEssential(packageName, essential)
+            loadApps()
+        }
+    }
+
     fun setUninstallBlocked(packageName: String, block: Boolean) {
         viewModelScope.launch(Dispatchers.IO) {
             try {

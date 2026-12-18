@@ -57,6 +57,7 @@ object AppRepository {
         val ratingsPrefs = context.getSharedPreferences("app_ratings", Context.MODE_PRIVATE)
         val timeWindowsPrefs = context.getSharedPreferences(AppTimeWindows.PREFS_NAME, Context.MODE_PRIVATE)
 
+        val essential = Suspender.essentialApps(context)
         val installedApps = packageManager.getInstalledApplications(PackageManager.MATCH_UNINSTALLED_PACKAGES)
 
         return installedApps.asSequence()
@@ -80,6 +81,8 @@ object AppRepository {
                     reopeningSeconds = reopenPrefs.getInt(packageName, 0),
                     timeWindows = AppTimeWindows.decode(timeWindowsPrefs.getString(packageName, null)),
                     isSuspended = isSuspended,
+                    isEssential = packageName in essential,
+                    suspendedReason = if (isSuspended) Suspender.describe(context, packageName) else null,
                     hasExplicitContent = ratingsPrefs.getBoolean(packageName, false)
                 )
             }
@@ -100,6 +103,7 @@ object AppRepository {
     }
 
     fun setAppHidden(packageName: String, hidden: Boolean) {
+        if (hidden && Suspender.isEssential(context, packageName)) return
         val success = dpm.setApplicationHidden(adminName, packageName, hidden)
         // `success` reflects the real PackageManager state at the time of the call
         // (DevicePolicyManagerService double-checks isApplicationHidden() before
@@ -144,8 +148,15 @@ object AppRepository {
     }
 
     fun setAppSuspended(packageName: String, suspended: Boolean) {
-        dpm.setPackagesSuspended(adminName, arrayOf(packageName), suspended)
-        updateCachedApp(packageName) { it.copy(isSuspended = suspended) }
+        val failed = Suspender.set(context, listOf(packageName), suspended)
+        // An essential app is skipped, so read the real state back.
+        val nowSuspended = failed.isEmpty() && suspended && !Suspender.isEssential(context, packageName)
+        updateCachedApp(packageName) { it.copy(isSuspended = nowSuspended) }
+    }
+
+    fun setEssential(packageName: String, essential: Boolean) {
+        Suspender.setEssential(context, packageName, essential)
+        invalidateCache()
     }
 
     fun setUninstallBlocked(packageName: String, block: Boolean) {

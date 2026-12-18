@@ -536,4 +536,7 @@
     <string name="focus_reminder_start">Start</string>
     <string name="focus_reminder_snooze">Remind me in 5 min</string>
     <string name="focus_reminder_cannot_start">I can\'t start now</string>
+    <string name="essential">Essential</string>
+    <string name="essential_on">Mark as essential (never suspend or hide)</string>
+    <string name="essential_off">Remove essential mark</string>
 </resources>

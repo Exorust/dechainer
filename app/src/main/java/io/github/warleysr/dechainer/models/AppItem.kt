@@ -13,5 +13,7 @@ data class AppItem(
     val reopeningSeconds: Int = 0,
     val timeWindows: List<TimeWindow> = emptyList(),
     val isSuspended: Boolean = false,
+    val suspendedReason: String? = null,
+    val isEssential: Boolean = false,
     val hasExplicitContent: Boolean = false
 )

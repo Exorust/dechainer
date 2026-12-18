@@ -363,7 +363,7 @@ object FocusMode {
             pkg in claimed || !isSuspended(dpm, pkg) || isTrackedElsewhere(context, pkg)
         }
         val failed = if (toClaim.isEmpty()) emptyArray()
-        else dpm.setPackagesSuspended(admin, toClaim.toTypedArray(), true)
+        else Suspender.set(context, toClaim, true, Suspender.Reason.FOCUS)
 
         val nowClaimed = toClaim.toSet() - failed.toSet()
         prefs(context).edit { putStringSet(KEY_ACTIVE_SUSPENSION, nowClaimed) }
@@ -439,7 +439,7 @@ object FocusMode {
         val admin = DeviceAdmin.component
         if (!dpm.isAdminActive(admin)) return
         val releasable = packages.filterNot { isTrackedElsewhere(context, it) }
-        if (releasable.isNotEmpty()) dpm.setPackagesSuspended(admin, releasable.toTypedArray(), false)
+        if (releasable.isNotEmpty()) Suspender.set(context, releasable, false)
     }
 
     private fun isTrackedElsewhere(context: Context, pkg: String) =

@@ -214,6 +214,10 @@ fun AppsScreen(viewModel: AppsViewModel, deviceOwnerViewModel: DeviceOwnerViewMo
                 recoveryGate.run { viewModel.suspendApp(app.packageName, !app.isSuspended) }
                 selectedApp = null
             },
+            onToggleEssential = {
+                recoveryGate.run { viewModel.setEssential(app.packageName, !app.isEssential) }
+                selectedApp = null
+            },
             onSetTimeLimit = {
                 showTimeLimitDialog = app
             },
@@ -549,6 +553,10 @@ fun AppRow(app: AppItem, viewModel: AppsViewModel, onClick: () -> Unit) {
                     )
                 }
 
+                app.suspendedReason?.let {
+                    Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
+                }
+
                 if (app.hasExplicitContent) {
                     Text(
                         stringResource(R.string.explicit_content),
@@ -582,6 +590,13 @@ fun AppRow(app: AppItem, viewModel: AppsViewModel, onClick: () -> Unit) {
                         contentColor = MaterialTheme.colorScheme.onPrimaryContainer
                     )
                 }
+                if (app.isEssential) {
+                    StatusBadge(
+                        text = stringResource(R.string.essential),
+                        containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onTertiaryContainer
+                    )
+                }
                 if (app.isSuspended) {
                     StatusBadge(
                         text = stringResource(R.string.suspended),
@@ -613,6 +628,7 @@ fun AppActionDialog(
     onBlock: () -> Unit,
     onToggleUninstall: () -> Unit,
     onSuspend: () -> Unit,
+    onToggleEssential: () -> Unit,
     onSetTimeLimit: () -> Unit,
     onSetTimeWindows: () -> Unit,
     onSetGroup: () -> Unit,
@@ -678,6 +694,11 @@ fun AppActionDialog(
                     icon = if (app.isSuspended) Icons.Default.PlayArrow else Icons.Default.Pause,
                     label = if (app.isSuspended) stringResource(R.string.unsuspend) else stringResource(R.string.suspend),
                     onClick = onSuspend
+                )
+                AppActionItem(
+                    icon = Icons.Default.Lock,
+                    label = stringResource(if (app.isEssential) R.string.essential_off else R.string.essential_on),
+                    onClick = onToggleEssential
                 )
                 AppActionItem(
                     icon = if (app.isUninstallBlocked) Icons.Default.LockOpen else Icons.Default.Lock,
