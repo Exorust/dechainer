@@ -82,7 +82,8 @@ object AppRepository {
                     timeWindows = AppTimeWindows.decode(timeWindowsPrefs.getString(packageName, null)),
                     isSuspended = isSuspended,
                     isEssential = packageName in essential,
-                    suspendedReason = if (isSuspended) Suspender.describe(context, packageName) else null,
+                    suspendedReason = if (isSuspended) InstallDelay.describe(context, packageName)
+                        ?: Suspender.describe(context, packageName) else null,
                     hasExplicitContent = ratingsPrefs.getBoolean(packageName, false)
                 )
             }

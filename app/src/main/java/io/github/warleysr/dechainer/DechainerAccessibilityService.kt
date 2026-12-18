@@ -37,7 +37,9 @@ import io.github.warleysr.dechainer.activities.OutsideTimeWindowActivity
 import io.github.warleysr.dechainer.activities.ReopeningLimitActivity
 import io.github.warleysr.dechainer.activities.TimeUpActivity
 import io.github.warleysr.dechainer.data.ApkUpdateInstaller
+import io.github.warleysr.dechainer.data.AllowlistMode
 import io.github.warleysr.dechainer.data.DeviceAdmin
+import io.github.warleysr.dechainer.data.InstallDelay
 import io.github.warleysr.dechainer.data.Suspender
 import io.github.warleysr.dechainer.data.AppGroupRepository
 import io.github.warleysr.dechainer.data.AppRepository
@@ -163,6 +165,8 @@ class DechainerAccessibilityService : AccessibilityService() {
             val isUpdate = intent.getBooleanExtra(Intent.EXTRA_REPLACING, false)
             if (!isUpdate) {
                 AppRepository.reapplyHiddenIfNeeded(packageName)
+                InstallDelay.onPackageAdded(applicationContext, packageName)
+                AllowlistMode.sync(applicationContext)
             }
 
             val manager = BrowserRestrictionsManager(applicationContext)
@@ -184,13 +188,13 @@ class DechainerAccessibilityService : AccessibilityService() {
                     suspendPackage(packageName, reason = Suspender.Reason.TORRENT)
             }
 
-            if (!isUpdate) {
+            if (!isUpdate && SecurityManager.isRatingCheckEnabled(applicationContext)) {
                 serviceScope.launch(Dispatchers.IO) {
                     try {
                         val info = PlayStoreRatingFetcher.fetch(packageName)
 
 
-                        if (info.hasExplicitContent && info.contentRating == "Rated 18+")
+                        if (info.hasExplicitContent && info.isAdultsOnly)
                             withContext(Dispatchers.Main) {
                                 suspendPackage(packageName, reason = Suspender.Reason.RATING)
                             }
@@ -222,6 +226,7 @@ class DechainerAccessibilityService : AccessibilityService() {
 
                 Intent.ACTION_SCREEN_ON -> {
                     syncColorFilters()
+                    InstallDelay.sync(applicationContext)
                     lastForegroundPackage?.let {
                         currentPackage = it
                         sessionStartTime = SystemClock.elapsedRealtime()
@@ -545,6 +550,8 @@ class DechainerAccessibilityService : AccessibilityService() {
         syncImpulseSuspension()
         FocusMode.sync(applicationContext)
         releaseUnexplainedSuspensionsOnce()
+        InstallDelay.sync(applicationContext)
+        AllowlistMode.sync(applicationContext)
 
         val dpm = getSystemService(DEVICE_POLICY_SERVICE) as DevicePolicyManager
         val admin = ComponentName(this, DechainerDeviceAdminReceiver::class.java)
@@ -705,13 +712,14 @@ class DechainerAccessibilityService : AccessibilityService() {
                 maybeScanForNsfwContent(pkg)
             }
 
-            if (!ratingPrefs.contains(pkg) && !checkingRating) {
+            if (!ratingPrefs.contains(pkg) && !checkingRating &&
+                SecurityManager.isRatingCheckEnabled(applicationContext)) {
                 checkingRating = true
                 serviceScope.launch(Dispatchers.IO) {
                     try {
                         val info = PlayStoreRatingFetcher.fetch(pkg)
 
-                        if (info.hasExplicitContent && info.contentRating == "Rated 18+")
+                        if (info.hasExplicitContent && info.isAdultsOnly)
                             withContext(Dispatchers.Main) {
                                 suspendPackage(pkg, reason = Suspender.Reason.RATING)
                             }

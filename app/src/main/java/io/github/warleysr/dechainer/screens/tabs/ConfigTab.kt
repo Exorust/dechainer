@@ -239,6 +239,15 @@ fun ConfigTab(
             }
             item {
                 ListItem(
+                    headlineContent = { Text(stringResource(R.string.dumb_phone)) },
+                    supportingContent = { Text(stringResource(R.string.dumb_phone_desc)) },
+                    leadingContent = { Icon(Icons.Outlined.Block, "") },
+                    modifier = Modifier.clickable { navViewModel.navigateTo("dumb_phone") }
+                )
+                HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
+            }
+            item {
+                ListItem(
                     headlineContent = { Text(stringResource(R.string.impulse_lock)) },
                     supportingContent = { Text(stringResource(R.string.impulse_lock_desc)) },
                     leadingContent = { Icon(Icons.Outlined.LockClock, "") },

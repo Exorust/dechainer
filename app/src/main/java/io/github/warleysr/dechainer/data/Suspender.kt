@@ -18,7 +18,8 @@ object Suspender {
         RATING("Adults-only rating on the Play Store"),
         VISUAL("Visual blocking"),
         IMPULSE("Impulse lock"),
-        FOCUS("Focus mode")
+        FOCUS("Focus mode"),
+        NEW_INSTALL("New install, waiting period")
     }
 
     private const val LOG_PREFS = "suspension_log"

@@ -17,6 +17,19 @@ built so that your future self can't simply turn it off.
 
 </div>
 
+> [!NOTE]
+> **This is a personal fork** of [warleysr/dechainer](https://github.com/warleysr/dechainer) that uses the app as a companion for a "dumb phone" setup: a phone limited to a small set of approved apps. It is not meant to be merged upstream.
+>
+> Changes in this fork:
+> - **Approved apps only** (Config → Dumb phone): hides every app with a launcher icon that is not approved. The phone, messages, keyboard, home screen, Settings and Play Store apps always stay.
+> - **Install waiting period**: a newly installed app is suspended for 1, 24 or 72 hours. Updates are not affected.
+> - **Essential apps**: an app marked essential in the Apps tab is never suspended or hidden by any rule.
+> - **Suspension reasons**: the Apps tab shows why and since when an app is suspended.
+> - **Service self-restart**: if the Accessibility Service is turned off, the app turns it back on. Suspending rule apps and blocking installs is now only the fallback when that fails.
+> - **No repeated browser suspension**: an app update no longer suspends a browser you already released.
+> - **Rating check**: uses the phone's country instead of Brazil, and has an off switch.
+> - **Reading challenge**: the built-in quotes are replaced with a personal set.
+
 >[!TIP]  
 >"In your struggle against sin, you have not yet resisted to the point of shedding your blood." - Hebrews 12:4
 

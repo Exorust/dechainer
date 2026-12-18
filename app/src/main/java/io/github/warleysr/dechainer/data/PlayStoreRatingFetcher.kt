@@ -12,7 +12,11 @@ data class AppRatingInfo(
     val descriptorLines: List<String>,
     val descriptorsAvailable: Boolean,
     val hasExplicitContent: Boolean
-)
+) {
+    /** Brazil and Europe write "Rated 18+"; the United States writes "Adults only 18+". */
+    val isAdultsOnly: Boolean
+        get() = contentRating?.contains("18+") == true || contentRating?.contains("Adults only", true) == true
+}
 
 object PlayStoreRatingFetcher {
 
@@ -23,7 +27,8 @@ object PlayStoreRatingFetcher {
                 "(KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36"
 
     private const val HL = "en"
-    private const val GL = "BR"
+    // Ratings differ by country, so use the country the phone is set to.
+    private val GL get() = java.util.Locale.getDefault().country.ifEmpty { "US" }
 
     fun fetch(packageName: String): AppRatingInfo {
         val url = "https://play.google.com/store/apps/details?id=$packageName&hl=$HL&gl=$GL"
